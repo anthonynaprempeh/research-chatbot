@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vesbot — Santore Membrane Research</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$','$'],['\\(','\\)']],
+    displayMath: [['$$','$$'],['\\[','\\]']],
+    processEscapes: true
+  },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] },
+  startup: { typeset: false }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+:root {
+  --bg:      #0a0e1a;
+  --panel:   #111827;
+  --card:    #1a2235;
+  --border:  rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text:    #e8eaf0;
+  --muted:   #6b7a99;
+  --a1:      #4f8ef7;
+  --a2:      #38d9a9;
+  --a3:      #f7934f;
+  --a4:      #c17af7;
+  --ubg:     #1e3a6e;
+  --utxt:    #c8deff;
+  --mono:    'DM Mono', monospace;
+  --disp:    'Outfit', sans-serif;
+  --body:    'DM Sans', sans-serif;
+  --sw:      262px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);font-family:var(--body);color:var(--text);overflow:hidden}
+
+.shell{display:flex;height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sw);flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width 0.28s ease,opacity 0.28s ease;overflow:hidden}
+.sidebar.collapsed{width:0;opacity:0;pointer-events:none}
+
+/* ── Brand ── */
+.brand{padding:16px 14px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;flex-shrink:0;cursor:pointer;transition:opacity 0.15s;user-select:none}
+.brand:hover{opacity:0.82}
+.brand-name{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:0.5px;color:var(--a2);white-space:nowrap}
+.brand-lab{font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;letter-spacing:0.03em}
+
+/* ── Sidebar body ── */
+.sidebar-body{flex:1;overflow-y:auto;min-height:0}
+.sidebar-body::-webkit-scrollbar{width:3px}
+.sidebar-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── Sections ── */
+.s-section{border-bottom:1px solid var(--border)}
+.s-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;cursor:pointer;user-select:none;transition:background 0.15s}
+.s-header:hover{background:var(--card)}
+.s-title{font-size:10px;font-weight:600;letter-spacing:0.09em;color:var(--muted);text-transform:uppercase;font-family:var(--mono)}
+.s-chev{transition:transform 0.22s;flex-shrink:0}
+.s-chev.open{transform:rotate(180deg)}
+.s-body{overflow:hidden;transition:max-height 0.28s ease;max-height:0}
+.s-body.open{max-height:600px}
+
+/* ── Papers ── */
+.papers-inner{padding:4px 8px 10px}
+.paper-item{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:8px}
+.paper-item:hover{background:var(--card)}
+.p-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.p-name{font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);max-width:185px}
+.p-meta{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* ── Budget ── */
+.budget-inner{padding:10px 12px 14px}
+.budget-wrap{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:12px 14px}
+.budget-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.budget-title{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.budget-pct{font-size:11px;font-family:var(--mono);color:var(--a2);font-weight:500}
+.bar-bg{height:4px;border-radius:2px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:10px}
+.bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width 0.5s}
+.budget-nums{display:flex;justify-content:space-between}
+.b-spent{font-size:12px;color:var(--text);font-family:var(--mono)}
+.b-left{font-size:12px;color:var(--a2);font-family:var(--mono);font-weight:500}
+
+/* ── History ── */
+.history-inner{padding:4px 8px 10px}
+.h-item{padding:8px 9px;border-radius:8px;cursor:pointer;transition:background 0.15s;margin-bottom:2px;user-select:none}
+.h-item:hover{background:var(--card)}
+.h-item.active{background:var(--card);border:1px solid var(--border2)}
+.h-q{font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-time{font-size:10px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+
+/* ── Topbar ── */
+.topbar{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--panel);flex-shrink:0}
+.toggle-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.15s}
+.toggle-btn:hover{background:var(--card)}
+.topbar-title{font-family:var(--disp);font-size:15px;font-weight:600;color:var(--text);flex:1;letter-spacing:0.3px}
+.pills{display:flex;gap:6px;flex-shrink:0}
+.pill{font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:20px;font-weight:500;border:1px solid}
+.pill-blue  {color:var(--a1);border-color:rgba(79,142,247,0.3);background:rgba(79,142,247,0.08)}
+.pill-green {color:var(--a2);border-color:rgba(56,217,169,0.3);background:rgba(56,217,169,0.08)}
+.pill-purple{color:var(--a4);border-color:rgba(193,122,247,0.3);background:rgba(193,122,247,0.08)}
+
+/* ── Main ── */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+
+/* ── Messages ── */
+.messages{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── Welcome ── */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:32px 24px;gap:8px}
+.welcome-logo{cursor:pointer;transition:transform 0.2s;display:block}
+.welcome-logo:hover{transform:scale(1.04)}
+.welcome-name{font-family:var(--disp);font-size:42px;font-weight:700;color:var(--a2);letter-spacing:1px;margin-top:8px;line-height:1}
+.welcome-lab{font-size:11.5px;color:var(--muted);letter-spacing:0.06em;margin-top:4px;margin-bottom:6px;text-transform:uppercase}
+.welcome-sub{font-size:13.5px;color:var(--muted);max-width:360px;line-height:1.65}
+.welcome-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;max-width:560px}
+.chip{padding:8px 15px;border-radius:20px;border:1px solid var(--border2);font-size:12px;color:var(--text);cursor:pointer;background:var(--card);transition:border-color 0.15s,background 0.15s}
+.chip:hover{border-color:rgba(56,217,169,0.4);background:var(--panel)}
+
+/* ── User bubble ── */
+.msg-user{align-self:flex-end;max-width:62%;animation:fadeUp 0.22s ease}
+.msg-user-bubble{background:var(--ubg);color:var(--utxt);padding:11px 16px;border-radius:18px 18px 4px 18px;font-size:14px;line-height:1.55;border:1px solid rgba(79,142,247,0.25)}
+
+/* ── Bot bubble ── */
+.msg-bot{align-self:flex-start;max-width:86%;animation:fadeUp 0.22s ease}
+.bot-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bot-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a4));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bot-label{font-size:12px;font-weight:600;color:var(--muted);font-family:var(--mono)}
+.msg-bot-bubble{background:var(--card);border:1px solid var(--border2);padding:14px 16px;border-radius:4px 18px 18px 18px;font-size:14px;line-height:1.75;color:var(--text)}
+.msg-bot-bubble strong{color:var(--a2);font-weight:500}
+.msg-bot-bubble ul,.msg-bot-bubble ol{padding-left:20px;margin:6px 0}
+.msg-bot-bubble li{margin-bottom:4px}
+.msg-bot-bubble table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+.msg-bot-bubble th{background:rgba(79,142,247,0.12);color:var(--a1);padding:7px 12px;border:1px solid var(--border2);font-weight:500;text-align:left}
+.msg-bot-bubble td{padding:6px 12px;border:1px solid var(--border);color:var(--text)}
+.msg-bot-bubble tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
+mjx-container[display="true"]{margin:12px 0!important;padding:10px 14px;background:rgba(79,142,247,0.06);border-left:2px solid var(--a1);border-radius:0 6px 6px 0;overflow-x:auto}
+
+/* ── Citations ── */
+.cites{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.cites-label{font-size:10px;font-family:var(--mono);font-weight:600;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:8px}
+.cite-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:7px;background:var(--panel);border:1px solid var(--border);margin-bottom:4px;cursor:pointer;transition:border-color 0.15s}
+.cite-row:hover{border-color:var(--border2)}
+.cite-left{display:flex;align-items:center;gap:8px;min-width:0}
+.cite-icon{width:16px;height:16px;border-radius:4px;background:rgba(79,142,247,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cite-name{font-size:11px;font-family:var(--mono);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.cite-pg{font-size:11px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+.cite-score{font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:20px;font-weight:600;flex-shrink:0}
+.score-high{background:rgba(56,217,169,0.12);color:var(--a2)}
+.score-mid{background:rgba(79,142,247,0.12);color:var(--a1)}
+.score-low{background:rgba(107,122,153,0.12);color:var(--muted)}
+.budget-inline{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:11px;font-family:var(--mono);color:var(--muted)}
+.bi-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.07);overflow:hidden}
+.bi-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a2))}
+
+/* ── Thinking ── */
+.thinking{display:flex;gap:5px;padding:14px 16px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--a1);animation:bounce 1.2s infinite}
+.dot:nth-child(2){animation-delay:0.2s;background:var(--a2)}
+.dot:nth-child(3){animation-delay:0.4s;background:var(--a4)}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Input ── */
+.input-area{padding:12px 20px 16px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end;background:var(--panel);flex-shrink:0}
+.input-wrap{flex:1;background:var(--card);border:1px solid var(--border2);border-radius:14px;display:flex;align-items:flex-end;padding:10px 14px;gap:8px;transition:border-color 0.2s}
+.input-wrap:focus-within{border-color:rgba(56,217,169,0.4)}
+textarea{flex:1;background:transparent;border:none;outline:none;resize:none;font-size:14px;font-family:var(--body);color:var(--text);line-height:1.5;max-height:120px}
+textarea::placeholder{color:var(--muted)}
+.send-btn{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s,transform .1s}
+.send-btn:hover{opacity:.88}
+.send-btn:active{transform:scale(.95)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar" id="sidebar">
+    <div class="brand" onclick="newChat()" title="New chat">
+      <!-- Realistic GUV: sphere with scattered non-overlapping domains -->
+      <svg width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <defs>
+          <radialGradient id="sbg" cx="36%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#1c3d72"/>
+            <stop offset="60%" stop-color="#0e1f40"/>
+            <stop offset="100%" stop-color="#060e20"/>
+          </radialGradient>
+          <clipPath id="sclip"><circle cx="21" cy="21" r="18.5"/></clipPath>
+        </defs>
+        <circle cx="21" cy="21" r="20.5" fill="none" stroke="rgba(56,217,169,0.15)" stroke-width="1"/>
+        <circle cx="21" cy="21" r="18.5" fill="url(#sbg)"/>
+        <g clip-path="url(#sclip)">
+          <!-- domain centers kept within r=13 of center so they don't touch membrane -->
+          <circle cx="14" cy="12" r="4.5" fill="#f7934f" opacity="0.88"/>
+          <circle cx="29" cy="13" r="4.5" fill="#c17af7" opacity="0.84"/>
+          <circle cx="31" cy="28" r="4.5" fill="#4f8ef7" opacity="0.88"/>
+          <circle cx="13" cy="29" r="4.5" fill="#f7d44f" opacity="0.84"/>
+        </g>
+        <!-- membrane ring -->
+        <circle cx="21" cy="21" r="18.5" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.3"/>
+        <!-- specular highlight -->
+        <ellipse cx="14" cy="12" rx="5" ry="3" fill="rgba(255,255,255,0.10)" transform="rotate(-35 14 12)"/>
+      </svg>
+      <div>
+        <div class="brand-name">Vesbot</div>
+        <div class="brand-lab">Santore Membrane Research</div>
+      </div>
+    </div>
+
+    <div class="sidebar-body">
+      <!-- Papers -->
+      <div class="s-section">
+        <div class="s-header" onclick="toggleSection('papers')">
+          <span class="s-title">Indexed Papers (<span id="paperCountSidebar">…</span>)</span>
+          <svg class="s-chev open" id="papers-chev" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 4l4 4 4-4" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="s-body open" id="papers-body">
+          <div class="papers-inner" id="papersList">
+            <div style="padding:4px 8px;font-size:11px;color:var(--muted)">Loading…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget -->
+      <div class="s-section">
+        <div class="s-header" onclick="toggleSection('budget')">
+          <span class="s-title">Budget</span>
+          <svg class="s-chev open" id="budget-chev" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 4l4 4 4-4" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="s-body open" id="budget-body">
+          <div class="budget-inner">
+            <div class="budget-wrap">
+              <div class="budget-top">
+                <span class="budget-title">API Credits</span>
+                <span class="budget-pct" id="budgetPct">0%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
+              <div class="budget-nums">
+                <span class="b-spent" id="budgetSpent">$0.00 used</span>
+                <span class="b-left"  id="budgetLeft">$5.00 left</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="s-section">
+        <div class="s-header" onclick="toggleSection('history')">
+          <span class="s-title">History</span>
+          <svg class="s-chev open" id="history-chev" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 4l4 4 4-4" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="s-body open" id="history-body">
+          <div class="history-inner" id="historyList">
+            <div style="font-size:12px;color:var(--muted);padding:4px 8px">No history yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN ── -->
+  <div class="main">
+    <div class="topbar">
+      <button class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="3.5"  width="12" height="1.4" rx="0.7" fill="var(--muted)"/>
+          <rect x="2" y="7.3"  width="12" height="1.4" rx="0.7" fill="var(--muted)"/>
+          <rect x="2" y="11.1" width="12" height="1.4" rx="0.7" fill="var(--muted)"/>
+        </svg>
+      </button>
+      <div class="topbar-title">Research Assistant</div>
+      <div class="pills">
+        <span class="pill pill-green">Vision on</span>
+        <span class="pill pill-blue" id="paperCountPill">… papers</span>
+        <span class="pill pill-purple">Haiku 4.5</span>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <!-- Large GUV — realistic scattered domains, click = new chat -->
+        <svg class="welcome-logo" onclick="newChat()" width="88" height="88" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" title="New chat">
+          <defs>
+            <radialGradient id="wbg" cx="36%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#1c3d72"/>
+              <stop offset="60%" stop-color="#0e1f40"/>
+              <stop offset="100%" stop-color="#060e20"/>
+            </radialGradient>
+            <clipPath id="wclip"><circle cx="44" cy="44" r="39"/></clipPath>
+          </defs>
+          <circle cx="44" cy="44" r="43" fill="none" stroke="rgba(56,217,169,0.12)" stroke-width="1.5"/>
+          <circle cx="44" cy="44" r="39" fill="url(#wbg)"/>
+          <g clip-path="url(#wclip)">
+            <!-- domain centers within r=28 of center (44,44), r=10 each, so max dist=28 keeps 1px gap from membrane r=39 -->
+            <circle cx="30"  cy="20"  r="10" fill="#f7934f" opacity="0.88"/>
+            <circle cx="61"  cy="24"  r="10" fill="#c17af7" opacity="0.84"/>
+            <circle cx="68"  cy="53"  r="10" fill="#4f8ef7" opacity="0.88"/>
+            <circle cx="35"  cy="66"  r="10" fill="#f7d44f" opacity="0.84"/>
+            <circle cx="16"  cy="44"  r="10" fill="#38d9a9" opacity="0.86"/>
+          </g>
+          <!-- membrane -->
+          <circle cx="44" cy="44" r="39" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.6"/>
+          <!-- specular -->
+          <ellipse cx="29" cy="24" rx="11" ry="6.5" fill="rgba(255,255,255,0.09)" transform="rotate(-35 29 24)"/>
+        </svg>
+
+        <div class="welcome-name">Vesbot</div>
+        <div class="welcome-lab">Santore Membrane Research</div>
+        <div class="welcome-sub">Ask me anything about the group's biophysics papers. I answer with citations, equations, tables, and flow diagrams.</div>
+        <div class="welcome-chips">
+          <div class="chip" onclick="sendChip(this)">What methods were used in the 2022 study?</div>
+          <div class="chip" onclick="sendChip(this)">Compare results across papers as a table</div>
+          <div class="chip" onclick="sendChip(this)">Show me the methodology pipeline</div>
+          <div class="chip" onclick="sendChip(this)">How is excess area calculated?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="input" rows="1" placeholder="Ask Vesbot about your research papers…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      </div>
+      <button class="send-btn" onclick="sendMessage()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M8 3l5 5-5 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL_BUDGET   = 5.00;
+const COST_PER_QUERY = 0.008;
+const DOT_COLORS     = ['#4f8ef7','#38d9a9','#c17af7','#f7934f','#f7d44f','#f75f8e','#4fc9f7','#a8f74f','#f7a84f','#7a8ef7'];
+
+let queryCount  = parseInt(localStorage.getItem('vesbot_queries') || '0');
+let chatHistory = JSON.parse(localStorage.getItem('vesbot_history') || '[]');
+let sidebarOpen = true;
+let currentSessionId = Date.now(); /* unique ID per chat session */
+const sec = {papers:true, budget:true, history:true};
+
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('collapsed', !sidebarOpen);
+}
+
+function toggleSection(id) {
+  sec[id] = !sec[id];
+  document.getElementById(id+'-body').classList.toggle('open', sec[id]);
+  document.getElementById(id+'-chev').classList.toggle('open', sec[id]);
+}
+
+const WELCOME_HTML = () => `
+  <svg class="welcome-logo" onclick="newChat()" width="88" height="88" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="wbg2" cx="36%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#1c3d72"/>
+        <stop offset="60%" stop-color="#0e1f40"/>
+        <stop offset="100%" stop-color="#060e20"/>
+      </radialGradient>
+      <clipPath id="wclip2"><circle cx="44" cy="44" r="39"/></clipPath>
+    </defs>
+    <circle cx="44" cy="44" r="43" fill="none" stroke="rgba(56,217,169,0.12)" stroke-width="1.5"/>
+    <circle cx="44" cy="44" r="39" fill="url(#wbg2)"/>
+    <g clip-path="url(#wclip2)">
+      <circle cx="30"  cy="20"  r="10" fill="#f7934f" opacity="0.88"/>
+      <circle cx="61"  cy="24"  r="10" fill="#c17af7" opacity="0.84"/>
+      <circle cx="68"  cy="53"  r="10" fill="#4f8ef7" opacity="0.88"/>
+      <circle cx="35"  cy="66"  r="10" fill="#f7d44f" opacity="0.84"/>
+      <circle cx="16"  cy="44"  r="10" fill="#38d9a9" opacity="0.86"/>
+    </g>
+    <circle cx="44" cy="44" r="39" fill="none" stroke="rgba(56,217,169,0.55)" stroke-width="1.6"/>
+    <ellipse cx="29" cy="24" rx="11" ry="6.5" fill="rgba(255,255,255,0.09)" transform="rotate(-35 29 24)"/>
+  </svg>
+  <div class="welcome-name">Vesbot</div>
+  <div class="welcome-lab">Santore Membrane Research</div>
+  <div class="welcome-sub">Ask me anything about the group's biophysics papers. I answer with citations, equations, tables, and flow diagrams.</div>
+  <div class="welcome-chips">
+    <div class="chip" onclick="sendChip(this)">What methods were used in the 2022 study?</div>
+    <div class="chip" onclick="sendChip(this)">Compare results across papers as a table</div>
+    <div class="chip" onclick="sendChip(this)">Show me the methodology pipeline</div>
+    <div class="chip" onclick="sendChip(this)">How is excess area calculated?</div>
+  </div>`;
+
+function newChat() {
+  currentSessionId = Date.now();
+  const msgs = document.getElementById('messages');
+  msgs.innerHTML = '';
+  const w = document.createElement('div');
+  w.className = 'welcome'; w.id = 'welcome';
+  w.innerHTML = WELCOME_HTML();
+  msgs.appendChild(w);
+  document.getElementById('input').value = '';
+  document.getElementById('input').style.height = 'auto';
+}
+
+async function loadPapers() {
+  try {
+    const res  = await fetch('http://localhost:8000/api/papers');
+    const data = await res.json();
+    const papers = data.papers || [];
+    document.getElementById('paperCountSidebar').textContent = papers.length;
+    document.getElementById('paperCountPill').textContent    = papers.length + ' papers';
+    const list = document.getElementById('papersList');
+    list.innerHTML = papers.length
+      ? papers.map((p,i) => `
+          <div class="paper-item">
+            <div class="p-dot" style="background:${DOT_COLORS[i%DOT_COLORS.length]}"></div>
+            <div>
+              <div class="p-name" title="${escHtml(p.name)}">${escHtml(p.name)}</div>
+              <div class="p-meta">${p.pages} pages</div>
+            </div>
+          </div>`).join('')
+      : '<div style="padding:4px 8px;font-size:11px;color:var(--muted)">No papers. Run python ingest.py</div>';
+  } catch(e) {
+    document.getElementById('papersList').innerHTML =
+      '<div style="padding:4px 8px;font-size:11px;color:var(--muted)">Server offline</div>';
+  }
+}
+
+function updateBudget() {
+  const spent = parseFloat((queryCount*COST_PER_QUERY).toFixed(3));
+  const left  = parseFloat((TOTAL_BUDGET-spent).toFixed(3));
+  const pct   = Math.min(100,Math.round((spent/TOTAL_BUDGET)*100));
+  document.getElementById('budgetBar').style.width   = pct+'%';
+  document.getElementById('budgetPct').textContent   = pct+'%';
+  document.getElementById('budgetSpent').textContent = '$'+spent.toFixed(2)+' used';
+  document.getElementById('budgetLeft').textContent  = '$'+left.toFixed(2)+' left';
+  if(left<1) document.getElementById('budgetLeft').style.color='#f7934f';
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if(!chatHistory.length){el.innerHTML='<div style="font-size:12px;color:var(--muted);padding:4px 8px">No history yet</div>';return}
+  const recent = chatHistory.slice(-12).reverse();
+  el.innerHTML = recent.map((h,i)=>`
+    <div class="h-item ${i===0?'active':''}" onclick="loadConversation(${chatHistory.length-1-i})" title="Click to open this chat">
+      <div class="h-q">${escHtml(h.q)}</div>
+      <div class="h-time">${h.time}</div>
+    </div>`).join('');
+}
+
+async function loadConversation(idx) {
+  const h = chatHistory[idx];
+  if (!h) return;
+
+  /* mark active in sidebar */
+  document.querySelectorAll('.h-item').forEach(el => el.classList.remove('active'));
+  const items = document.querySelectorAll('.h-item');
+  const sidebarIdx = chatHistory.length - 1 - idx;
+  if (items[sidebarIdx]) items[sidebarIdx].classList.add('active');
+
+  /* clear messages and rebuild from stored conversation */
+  const msgs = document.getElementById('messages');
+  msgs.innerHTML = '';
+
+  const turns = h.turns || [{role:'user', text: h.q}, {role:'bot', text: h.answer||'(Answer not stored)', citations: h.citations||[], bi: h.bi||{count:'?',spent:'?',left:'?',pct:0}}];
+
+  for (const turn of turns) {
+    if (turn.role === 'user') {
+      const div = document.createElement('div');
+      div.className = 'msg-user';
+      div.innerHTML = `<div class="msg-user-bubble">${escHtml(turn.text)}</div>`;
+      msgs.appendChild(div);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'msg-bot';
+      const citesHtml = turn.citations && turn.citations.length ? `
+        <div class="cites">
+          <div class="cites-label">Sources</div>
+          ${turn.citations.map(c=>`
+            <div class="cite-row">
+              <div class="cite-left">
+                <div class="cite-icon"><svg width="9" height="10" viewBox="0 0 9 10" fill="none"><rect x="1" y="0.5" width="7" height="9" rx="1.5" stroke="#4f8ef7" stroke-width="0.9"/><line x1="2.5" y1="3.5" x2="6.5" y2="3.5" stroke="#4f8ef7" stroke-width="0.7"/><line x1="2.5" y1="5.5" x2="6.5" y2="5.5" stroke="#4f8ef7" stroke-width="0.7"/></svg></div>
+                <span class="cite-name" title="${escHtml(c.file)}">${escHtml(c.file)}</span>
+                <span class="cite-pg">p.${c.page}${c.hasImg?' 🖼':''}</span>
+              </div>
+              <span class="cite-score ${scoreClass(c.score)}">${c.score.toFixed(2)}</span>
+            </div>`).join('')}
+          ${turn.bi ? `<div class="budget-inline">
+            <span>Query ${turn.bi.count} · $${turn.bi.spent} used</span>
+            <div class="bi-bar"><div class="bi-fill" style="width:${turn.bi.pct}%"></div></div>
+            <span style="color:var(--a2)">$${turn.bi.left} left</span>
+          </div>` : ''}
+        </div>` : '';
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bot-bubble';
+      bubble.innerHTML = renderContent(turn.text) + citesHtml;
+      div.innerHTML = `<div class="bot-header"><div class="bot-avatar">${botAvatarSvg()}</div><span class="bot-label">Vesbot</span></div>`;
+      div.appendChild(bubble);
+      msgs.appendChild(div);
+      await typesetMath(bubble);
+    }
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function timeStr(){const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+function scoreClass(s){return s>=0.8?'score-high':s>=0.65?'score-mid':'score-low'}
+function botAvatarSvg(){return`<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2.5" fill="white"/><ellipse cx="7" cy="7" rx="6" ry="2.8" stroke="white" stroke-width="0.8" fill="none"/><ellipse cx="7" cy="7" rx="6" ry="2.8" stroke="white" stroke-width="0.8" fill="none" transform="rotate(60 7 7)"/></svg>`}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px'}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
+function sendChip(el){document.getElementById('input').value=el.textContent;sendMessage()}
+function hideWelcome(){const w=document.getElementById('welcome');if(w)w.remove()}
+
+function renderContent(text) {
+  let h = text;
+  /* headings */
+  h = h.replace(/^### (.+)$/gm, '<h3 style="font-size:13px;font-weight:600;color:var(--a1);margin:10px 0 4px;font-family:var(--disp)">$1</h3>');
+  h = h.replace(/^## (.+)$/gm,  '<h2 style="font-size:14px;font-weight:600;color:var(--a2);margin:12px 0 5px;font-family:var(--disp)">$1</h2>');
+  h = h.replace(/^# (.+)$/gm,   '<h1 style="font-size:16px;font-weight:700;color:var(--text);margin:14px 0 6px;font-family:var(--disp)">$1</h1>');
+  /* tables */
+  h = h.replace(/\|(.+)\|\n\|[-| :]+\|\n((?:\|.+\|\n?)*)/g,(_,hdr,body)=>{
+    const ths  = hdr.split('|').filter(c=>c.trim()).map(c=>`<th>${c.trim()}</th>`).join('');
+    const rows = body.trim().split('\n').map(row=>{const tds=row.split('|').filter(c=>c.trim()).map(c=>`<td>${c.trim()}</td>`).join('');return`<tr>${tds}</tr>`}).join('');
+    return`<table><thead><tr>${ths}</tr></thead><tbody>${rows}</tbody></table>`;
+  });
+  /* bold */
+  h = h.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  /* bullet lists */
+  h = h.replace(/(?:^|\n)[-•]\s(.+)/g,'\n<li>$1</li>');
+  h = h.replace(/(<li>[\s\S]*?<\/li>)+/g,m=>`<ul>${m}</ul>`);
+  /* numbered lists */
+  h = h.replace(/(?:^|\n)\d+\.\s(.+)/g,'\n<li>$1</li>');
+  /* horizontal rules */
+  h = h.replace(/^---+$/gm,'<hr style="border:none;border-top:1px solid var(--border2);margin:10px 0">');
+  /* line breaks */
+  h = h.replace(/\n/g,'<br>');
+  return h;
+}
+
+async function typesetMath(el){if(window.MathJax&&MathJax.typesetPromise)await MathJax.typesetPromise([el])}
+
+function appendUserMsg(text){
+  hideWelcome();
+  const msgs=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className='msg-user';
+  div.innerHTML=`<div class="msg-user-bubble">${escHtml(text)}</div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function appendThinking(){
+  const msgs=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className='msg-bot';div.id='thinking';
+  div.innerHTML=`<div class="bot-header"><div class="bot-avatar">${botAvatarSvg()}</div><span class="bot-label">Vesbot</span></div><div class="msg-bot-bubble"><div class="thinking"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function removeThinking(){const t=document.getElementById('thinking');if(t)t.remove()}
+
+async function appendBotMsg(answer,citations,bi){
+  removeThinking();
+  const msgs=document.getElementById('messages');
+  const div=document.createElement('div');div.className='msg-bot';
+  const citesHtml=citations.length?`
+    <div class="cites">
+      <div class="cites-label">Sources</div>
+      ${citations.map(c=>`
+        <div class="cite-row">
+          <div class="cite-left">
+            <div class="cite-icon"><svg width="9" height="10" viewBox="0 0 9 10" fill="none"><rect x="1" y="0.5" width="7" height="9" rx="1.5" stroke="#4f8ef7" stroke-width="0.9"/><line x1="2.5" y1="3.5" x2="6.5" y2="3.5" stroke="#4f8ef7" stroke-width="0.7"/><line x1="2.5" y1="5.5" x2="6.5" y2="5.5" stroke="#4f8ef7" stroke-width="0.7"/></svg></div>
+            <span class="cite-name" title="${escHtml(c.file)}">${escHtml(c.file)}</span>
+            <span class="cite-pg">p.${c.page}${c.hasImg?' 🖼':''}</span>
+          </div>
+          <span class="cite-score ${scoreClass(c.score)}">${c.score.toFixed(2)}</span>
+        </div>`).join('')}
+      <div class="budget-inline">
+        <span>Query ${bi.count} · $${bi.spent} used</span>
+        <div class="bi-bar"><div class="bi-fill" style="width:${bi.pct}%"></div></div>
+        <span style="color:var(--a2)">$${bi.left} left</span>
+      </div>
+    </div>`:'';
+  const bubble=document.createElement('div');
+  bubble.className='msg-bot-bubble';
+  bubble.innerHTML=renderContent(answer)+citesHtml;
+  div.innerHTML=`<div class="bot-header"><div class="bot-avatar">${botAvatarSvg()}</div><span class="bot-label">Vesbot</span></div>`;
+  div.appendChild(bubble);msgs.appendChild(div);
+  await typesetMath(bubble);msgs.scrollTop=msgs.scrollHeight;
+}
+
+async function sendMessage(){
+  const input=document.getElementById('input');
+  const question=input.value.trim();
+  if(!question)return;
+  const spent=parseFloat((queryCount*COST_PER_QUERY).toFixed(3));
+  if(spent>=TOTAL_BUDGET){appendUserMsg(question);await appendBotMsg('⛔ Budget exhausted. Top up at console.anthropic.com.',[],{count:queryCount,spent:spent.toFixed(2),left:'0.00',pct:100});return}
+  input.value='';input.style.height='auto';
+  appendUserMsg(question);appendThinking();
+  try{
+    const res=await fetch('http://localhost:8000/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})});
+    if(!res.ok)throw new Error('Server error '+res.status);
+    const data=await res.json();
+    queryCount++;
+    localStorage.setItem('vesbot_queries',queryCount);
+    const ns=parseFloat((queryCount*COST_PER_QUERY).toFixed(3));
+    const nl=parseFloat((TOTAL_BUDGET-ns).toFixed(3));
+    const np=Math.min(100,Math.round((ns/TOTAL_BUDGET)*100));
+    const bi = {count:queryCount,spent:ns.toFixed(2),left:nl.toFixed(2),pct:np};
+
+    /* store full conversation for history restore */
+    const existing = chatHistory[chatHistory.length-1];
+    const newTurns = [
+      {role:'user', text: question},
+      {role:'bot',  text: data.answer, citations: data.citations||[], bi}
+    ];
+    if (existing && existing.sessionId === currentSessionId) {
+      /* append to current session */
+      existing.turns.push(...newTurns);
+      existing.q    = question; /* update preview to latest question */
+      existing.time = timeStr();
+    } else {
+      chatHistory.push({q: question, time: timeStr(), sessionId: currentSessionId, turns: newTurns});
+    }
+    localStorage.setItem('vesbot_history',JSON.stringify(chatHistory));
+
+    updateBudget();renderHistory();
+    await appendBotMsg(data.answer,data.citations||[],bi);
+  }catch(err){
+    removeThinking();
+    await appendBotMsg('Could not connect to the Vesbot server. Make sure you have run:\n\npython app.py\n\nin your terminal, then refresh this page.',[],{count:queryCount,spent:(queryCount*COST_PER_QUERY).toFixed(2),left:(TOTAL_BUDGET-queryCount*COST_PER_QUERY).toFixed(2),pct:Math.round(queryCount*COST_PER_QUERY/TOTAL_BUDGET*100)});
+  }
+}
+
+loadPapers();updateBudget();renderHistory();
+</script>
+</body>
+</html>

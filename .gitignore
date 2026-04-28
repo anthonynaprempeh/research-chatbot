@@ -1,0 +1,8 @@
+venv/
+storage/
+page_images/
+papers/
+__pycache__/
+*.pyc
+query_counter.json
+.env
